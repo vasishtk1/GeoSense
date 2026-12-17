@@ -25,36 +25,44 @@ Planned features:
 - **In-browser inference:** TensorFlow.js
 - **Web app:** Next.js, deployed on Vercel
 - **Maps:** MapLibre GL with OpenStreetMap tiles
-- **Training compute:** Google Colab or Kaggle GPUs
+- **Training compute:** Google Colab, with processed data stored in a private Hugging Face dataset
 
 ## Setup
 
-The project is in its early stages. Setup steps will be added here as each part is built.
+Heavy work (data preparation and training) runs in Google Colab, so nothing large is stored locally.
 
 Prerequisites:
 
-- Python 3.11+
-- Node.js 20+
-- A Google Colab or Kaggle account for GPU training
+- A Google account for Colab
+- A Hugging Face account, with a write token saved in Colab's Secrets panel as `HF_TOKEN`
+- Python 3.11+ to run the tests locally (optional)
+- Node.js 20+ for the web app (later phases)
 
 ```bash
 git clone https://github.com/vasishtk1/GeoSense.git
 cd GeoSense
+pip install -r requirements.txt
+python -m pytest -q
 ```
+
+To build the dataset, open `notebooks/00_prepare_data.ipynb` in Colab and run it top to bottom. See `docs/data.md` for details.
 
 ## Repository layout
 
 ```
 GeoSense/
-  README.md     Project overview (this file)
-  CLAUDE.md     Guidelines for AI-assisted development
-  docs/         All project documentation
+  README.md          Project overview (this file)
+  CLAUDE.md          Guidelines for AI-assisted development
+  requirements.txt   Python dependencies for data preparation and tests
+  data/              Dataset pipeline: download, sampling, geocells, resizing, TFRecords
+  notebooks/         Colab notebooks that run the pipeline and training
+  tests/             Unit tests for the pipeline
+  docs/              All project documentation
 ```
 
 Planned folders, added as each phase starts:
 
 ```
-  data/         Scripts to download and prepare the dataset (data itself is not committed)
-  training/     Model training, evaluation and export to TensorFlow.js
-  web/          Next.js app that runs the model in the browser
+  training/          Model training, evaluation and export to TensorFlow.js
+  web/               Next.js app that runs the model in the browser
 ```

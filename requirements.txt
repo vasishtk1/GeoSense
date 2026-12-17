@@ -1,0 +1,10 @@
+# Data preparation dependencies (installed in Colab).
+# TensorFlow is not listed because Colab already includes it.
+numpy
+pandas
+pyarrow
+scikit-learn
+pillow
+matplotlib
+huggingface_hub>=0.25
+pytest

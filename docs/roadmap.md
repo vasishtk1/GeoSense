@@ -14,7 +14,7 @@ GeoSense is built in phases. Each phase produces something that works on its own
 - Round 1: freeze the pretrained body and train only the new final layer.
 - Round 2: unfreeze the top layers and train gently with a small learning rate.
 - Evaluate with distance on the globe: percent of guesses within 1, 25, 200, 750 and 2500 km.
-- Train on Colab or Kaggle GPUs.
+- Train on Colab GPUs.
 
 ## Phase 2: Web MVP
 
