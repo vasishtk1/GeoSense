@@ -1,12 +1,109 @@
 "use client";
 
-import Mark from "./Mark";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { EXAMPLES, type Example } from "@/lib/examples";
+import { getModel, type Prediction } from "@/lib/model";
+import Examples from "./Examples";
 import MapView from "./MapView";
+import Mark from "./Mark";
+import PhotoInput, { type Photo } from "./PhotoInput";
 import styles from "./GeoSense.module.css";
 
 const REPO_URL = "https://github.com/vasishtk1/GeoSense";
+const MAX_BYTES = 25 * 1024 * 1024;
+const ACCEPTED = ["image/jpeg", "image/png", "image/webp"];
+
+type Status = "idle" | "running" | "done" | "error";
 
 export default function GeoSense() {
+  const [photo, setPhoto] = useState<Photo | null>(null);
+  const [example, setExample] = useState<Example | null>(null);
+  const [prediction, setPrediction] = useState<Prediction | null>(null);
+  const [status, setStatus] = useState<Status>("idle");
+  const [error, setError] = useState<string | null>(null);
+  const runId = useRef(0);
+  const photoUrl = useRef<string | null>(null);
+
+  const locate = useCallback(async (blob: Blob, name: string, from: Example | null) => {
+    const id = ++runId.current;
+    const isCurrent = () => id === runId.current;
+    setStatus("running");
+    setError(null);
+    setPrediction(null);
+    setExample(from);
+
+    let bitmap: ImageBitmap;
+    try {
+      bitmap = await createImageBitmap(blob, { imageOrientation: "from-image" });
+    } catch {
+      if (isCurrent()) {
+        setStatus("error");
+        setError("That file could not be read as an image.");
+      }
+      return;
+    }
+
+    if (photoUrl.current) URL.revokeObjectURL(photoUrl.current);
+    photoUrl.current = URL.createObjectURL(blob);
+    setPhoto({ src: photoUrl.current, name, width: bitmap.width, height: bitmap.height });
+
+    try {
+      const model = await getModel();
+      const result = await model.predict(bitmap);
+      if (isCurrent()) {
+        setPrediction(result);
+        setStatus("done");
+      }
+    } catch {
+      if (isCurrent()) {
+        setStatus("error");
+        setError("Something went wrong while running the model on this photo.");
+      }
+    } finally {
+      bitmap.close();
+    }
+  }, []);
+
+  const handleFile = useCallback(
+    (file: File) => {
+      if (!ACCEPTED.includes(file.type)) {
+        setStatus("error");
+        setError("Use a JPEG, PNG or WebP image.");
+        return;
+      }
+      if (file.size > MAX_BYTES) {
+        setStatus("error");
+        setError("That image is over 25 MB. Try a smaller one.");
+        return;
+      }
+      locate(file, file.name, null);
+    },
+    [locate],
+  );
+
+  const handleExample = useCallback(
+    async (ex: Example) => {
+      const response = await fetch(ex.src);
+      locate(await response.blob(), `example-${EXAMPLES.indexOf(ex) + 1}.jpg`, ex);
+    },
+    [locate],
+  );
+
+  // Paste an image from the clipboard anywhere on the page.
+  useEffect(() => {
+    function onPaste(e: ClipboardEvent) {
+      const file = Array.from(e.clipboardData?.files ?? []).find((f) => f.type.startsWith("image/"));
+      if (file) {
+        e.preventDefault();
+        handleFile(file);
+      }
+    }
+    window.addEventListener("paste", onPaste);
+    return () => window.removeEventListener("paste", onPaste);
+  }, [handleFile]);
+
+  const top = prediction?.guesses[0];
+
   return (
     <main className={styles.app}>
       <aside className={styles.panel}>
@@ -26,7 +123,30 @@ export default function GeoSense() {
             uploaded.
           </p>
         </header>
-        <div className={styles.body} />
+
+        <div className={styles.body}>
+          <p className={styles.notice}>
+            <strong>Preview build.</strong> Guesses come from a placeholder model while the real one
+            is trained.
+          </p>
+
+          <PhotoInput photo={photo} onFile={handleFile} />
+          <Examples examples={EXAMPLES} selected={example?.slug ?? null} onPick={handleExample} />
+
+          <div className={styles.status} aria-live="polite">
+            {status === "running" && "Locating..."}
+            {status === "error" && <span className={styles.error}>{error}</span>}
+            {status === "done" && top && (
+              <>
+                Top guess: {top.cell.place}, {Math.round(top.probability * 100)}%
+              </>
+            )}
+          </div>
+        </div>
+
+        <footer className={styles.footer}>
+          Example photos from OpenStreetView-5M, CC BY-SA 4.0.
+        </footer>
       </aside>
       <div className={styles.mapArea}>
         <MapView />

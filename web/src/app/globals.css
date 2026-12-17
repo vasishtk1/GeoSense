@@ -10,9 +10,6 @@
   --accent: #d9481f;
   --accent-soft: #f6dfd6;
 
-  --font-sans: system-ui, sans-serif;
-  --font-mono: ui-monospace, monospace;
-
   --panel-width: 400px;
   --radius: 3px;
   --ease: cubic-bezier(0.2, 0, 0, 1);
@@ -33,7 +30,7 @@ body {
 body {
   background: var(--paper);
   color: var(--ink);
-  font-family: var(--font-sans);
+  font-family: var(--font-sans), system-ui, sans-serif;
   font-size: 14px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
@@ -57,13 +54,13 @@ a {
 }
 
 .mono {
-  font-family: var(--font-mono);
+  font-family: var(--font-mono), ui-monospace, monospace;
   font-variant-numeric: tabular-nums;
 }
 
 /* Quieter map attribution, in the page's type. */
 .maplibregl-ctrl-attrib {
-  font-family: var(--font-sans);
+  font-family: var(--font-sans), system-ui, sans-serif;
   font-size: 11px;
   background: rgba(247, 246, 242, 0.85) !important;
 }

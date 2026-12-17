@@ -1,0 +1,109 @@
+.root {
+  position: relative;
+}
+
+.input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.drop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 168px;
+  border: 1px dashed var(--rule-strong);
+  border-radius: var(--radius);
+  background: transparent;
+  cursor: pointer;
+  text-align: center;
+  transition:
+    background-color 120ms var(--ease),
+    border-color 120ms var(--ease);
+}
+
+.drop:hover,
+.root[data-dragging] .drop {
+  background: var(--surface);
+  border-color: var(--ink-3);
+}
+
+.root[data-dragging] .drop {
+  border-style: solid;
+  border-color: var(--ink);
+}
+
+.drop:has(:focus-visible),
+.replace:has(+ :focus-visible) {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.dropTitle {
+  font-weight: 500;
+}
+
+.dropHint {
+  color: var(--ink-2);
+}
+
+.dropHint u {
+  text-decoration-color: var(--ink-3);
+  text-underline-offset: 2px;
+}
+
+.preview {
+  margin: 0;
+}
+
+.image {
+  display: block;
+  width: 100%;
+  max-height: 260px;
+  object-fit: cover;
+  border-radius: var(--radius);
+  background: var(--rule);
+}
+
+.root[data-dragging] .image {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.caption {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.meta {
+  overflow: hidden;
+  font-size: 12px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.dims {
+  color: var(--ink-3);
+}
+
+.replace {
+  flex-shrink: 0;
+  font-size: 13px;
+  color: var(--ink-2);
+  text-decoration: underline;
+  text-decoration-color: var(--ink-3);
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.replace:hover {
+  color: var(--ink);
+}
