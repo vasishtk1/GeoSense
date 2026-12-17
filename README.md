@@ -36,7 +36,7 @@ Prerequisites:
 - A Google account for Colab
 - A Hugging Face account, with a write token saved in Colab's Secrets panel as `HF_TOKEN`
 - Python 3.11+ to run the tests locally (optional)
-- Node.js 20+ for the web app (later phases)
+- Node.js 20+ for the web app
 
 ```bash
 git clone https://github.com/vasishtk1/GeoSense.git
@@ -46,6 +46,16 @@ python -m pytest -q
 ```
 
 To build the dataset, open `notebooks/00_prepare_data.ipynb` in Colab and run it top to bottom. See `docs/data.md` for details.
+
+To run the web app locally:
+
+```bash
+cd web
+npm install
+npm run dev
+```
+
+The web app currently uses a placeholder model until training is done. See `docs/web.md`.
 
 ## Repository layout
 
@@ -57,6 +67,7 @@ GeoSense/
   data/              Dataset pipeline: download, sampling, geocells, resizing, TFRecords
   notebooks/         Colab notebooks that run the pipeline and training
   tests/             Unit tests for the pipeline
+  web/               Next.js app that runs the model in the browser
   docs/              All project documentation
 ```
 
@@ -64,5 +75,4 @@ Planned folders, added as each phase starts:
 
 ```
   training/          Model training, evaluation and export to TensorFlow.js
-  web/               Next.js app that runs the model in the browser
 ```

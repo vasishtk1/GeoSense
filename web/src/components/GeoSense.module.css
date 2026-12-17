@@ -78,6 +78,18 @@
     overflow: visible;
     border-right: 0;
   }
+
+  .header,
+  .body,
+  .footer {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+  }
+
+  .footer {
+    border-top: 0;
+  }
 }
 
 .notice {
@@ -94,9 +106,8 @@
   color: var(--ink);
 }
 
-.status {
+.status:not(:empty) {
   margin-top: 20px;
-  min-height: 21px;
   color: var(--ink-2);
 }
 

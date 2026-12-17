@@ -7,6 +7,7 @@ import Examples from "./Examples";
 import MapView from "./MapView";
 import Mark from "./Mark";
 import PhotoInput, { type Photo } from "./PhotoInput";
+import Results from "./Results";
 import styles from "./GeoSense.module.css";
 
 const REPO_URL = "https://github.com/vasishtk1/GeoSense";
@@ -21,6 +22,8 @@ export default function GeoSense() {
   const [prediction, setPrediction] = useState<Prediction | null>(null);
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState<string | null>(null);
+  const [active, setActive] = useState<number | null>(null);
+  const [modelName, setModelName] = useState("");
   const runId = useRef(0);
   const photoUrl = useRef<string | null>(null);
 
@@ -30,6 +33,7 @@ export default function GeoSense() {
     setStatus("running");
     setError(null);
     setPrediction(null);
+    setActive(null);
     setExample(from);
 
     let bitmap: ImageBitmap;
@@ -51,6 +55,7 @@ export default function GeoSense() {
       const model = await getModel();
       const result = await model.predict(bitmap);
       if (isCurrent()) {
+        setModelName(model.name);
         setPrediction(result);
         setStatus("done");
       }
@@ -102,8 +107,6 @@ export default function GeoSense() {
     return () => window.removeEventListener("paste", onPaste);
   }, [handleFile]);
 
-  const top = prediction?.guesses[0];
-
   return (
     <main className={styles.app}>
       <aside className={styles.panel}>
@@ -136,12 +139,17 @@ export default function GeoSense() {
           <div className={styles.status} aria-live="polite">
             {status === "running" && "Locating..."}
             {status === "error" && <span className={styles.error}>{error}</span>}
-            {status === "done" && top && (
-              <>
-                Top guess: {top.cell.place}, {Math.round(top.probability * 100)}%
-              </>
-            )}
           </div>
+
+          {prediction && (
+            <Results
+              prediction={prediction}
+              actual={example}
+              active={active}
+              onActivate={setActive}
+              modelName={modelName}
+            />
+          )}
         </div>
 
         <footer className={styles.footer}>
@@ -149,7 +157,7 @@ export default function GeoSense() {
         </footer>
       </aside>
       <div className={styles.mapArea}>
-        <MapView />
+        <MapView prediction={prediction} actual={example} active={active} onActivate={setActive} />
       </div>
     </main>
   );

@@ -4,3 +4,65 @@
   height: 100%;
   background: var(--paper);
 }
+
+.pin {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1.5px solid var(--paper);
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(22, 24, 26, 0.25);
+  transition: transform 120ms var(--ease);
+}
+
+.pinRoot[data-rank="0"] .pin {
+  width: 28px;
+  height: 28px;
+  background: var(--accent);
+  font-size: 12px;
+}
+
+.pinRoot[data-active] {
+  z-index: 2;
+}
+
+.pinRoot[data-active] .pin {
+  transform: scale(1.2);
+}
+
+.actual {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+}
+
+.actualRing {
+  width: 18px;
+  height: 18px;
+  border: 2.5px solid var(--ink);
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow: 0 0 0 2px var(--paper);
+}
+
+.actualLabel {
+  position: absolute;
+  top: 22px;
+  padding: 1px 5px;
+  border-radius: 2px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+}
