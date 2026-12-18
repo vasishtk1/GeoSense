@@ -63,4 +63,26 @@ The output is stored in a private Hugging Face dataset, `vasishtk1/geosense-data
 
 ## Results of the full run
 
-To be filled in after the first full run in Colab.
+First full run, December 2026 (6 training zips, test zip 00).
+
+| | |
+|---|---|
+| Downloaded pool | 300,000 photos from 207 countries |
+| Kept after the country cap | 200,000 photos, all 207 countries, at most 7,498 per country |
+| Train / validation / test | 190,206 / 9,794 / 50,000 |
+| Failed to decode | 0 |
+| Geocells | 951 (30 to 1,144 photos each, median 170) |
+| Typical cell size | median distance from photo to cell center is 39 km |
+| Processed size | about 6.5 GB |
+
+The cap only trimmed the biggest countries. The US went from 74,542 photos (25% of the pool) to 7,498, and countries like Germany, France, Russia, Japan, Australia, Brazil, the UK and Sweden were trimmed to the same cap.
+
+**Cell ceiling on the test set** (best possible score with these cells):
+
+| 1 km | 25 km | 200 km | 750 km | 2500 km |
+|---|---|---|---|---|
+| 0.0% | 4.8% | 63.3% | 95.7% | 99.7% |
+
+So scores at 1 km and 25 km will stay near zero no matter how good the classifier is. The 200 km and 750 km levels are the ones to watch.
+
+**Test to nearest training photo:** median 14.7 km, and 0% of test photos are within 1 km of a training photo. The test set does not overlap training locations.
