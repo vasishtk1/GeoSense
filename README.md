@@ -47,6 +47,8 @@ python -m pytest -q
 
 To build the dataset, open `notebooks/00_prepare_data.ipynb` in Colab and run it top to bottom. See `docs/data.md` for details.
 
+To train the model, open `notebooks/01_train_baseline.ipynb` on a GPU runtime and run it top to bottom. See `docs/training.md`.
+
 To run the web app locally:
 
 ```bash
@@ -63,16 +65,12 @@ The web app currently uses a placeholder model until training is done. See `docs
 GeoSense/
   README.md          Project overview (this file)
   CLAUDE.md          Guidelines for AI-assisted development
-  requirements.txt   Python dependencies for data preparation and tests
+  requirements.txt   Python dependencies for data preparation, training and tests
   data/              Dataset pipeline: download, sampling, geocells, resizing, TFRecords
+  training/          Model training, evaluation and export to TensorFlow.js
   notebooks/         Colab notebooks that run the pipeline and training
-  tests/             Unit tests for the pipeline
+  tests/             Unit tests for the data pipeline and training code
   web/               Next.js app that runs the model in the browser
   docs/              All project documentation
 ```
 
-Planned folders, added as each phase starts:
-
-```
-  training/          Model training, evaluation and export to TensorFlow.js
-```

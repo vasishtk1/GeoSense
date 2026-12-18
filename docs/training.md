@@ -1,0 +1,96 @@
+# Training
+
+How the baseline model is trained (Phase 1), and why each choice was made.
+
+## Running it
+
+Open `notebooks/01_train_baseline.ipynb` in Colab on a T4 GPU runtime, with `HF_TOKEN` in the Secrets panel, and run it top to bottom. The notebook:
+
+1. Runs the tests.
+2. Does a quick trial run (60 steps, nothing uploaded). The first run also downloads the dataset from `vasishtk1/geosense-data`.
+3. Trains the full model, uploading after every epoch.
+4. Scores it on the 50,000 test photos.
+5. Plots the training curve.
+6. Exports the model to TensorFlow.js.
+
+The scripts behind it can also be run directly from the repo root:
+
+```bash
+python -m training.train            # add --quick for a trial run, --resume after a disconnect
+python -m training.evaluate
+python -m training.export --converter /content/tfjs-env/bin/tensorflowjs_converter
+```
+
+## What the model is
+
+A **MobileNetV3 Large** pretrained on ImageNet, with its final layer replaced by one output per geocell (951 of them). MobileNet is built for phones, which makes it a good fit for running in a browser: about 3.0 million parameters in the body plus 0.9 million in the new layer.
+
+The model takes a 224 by 224 photo with raw 0 to 255 pixel values and outputs one score per cell. Softmax turns the scores into probabilities. The guess is the center of the most likely cell.
+
+## Two rounds of training
+
+1. **Head only (2 epochs, learning rate 0.001).** The pretrained body is frozen and only the new final layer learns. The new layer starts random, and training the whole network against a random layer would damage the pretrained features.
+2. **Fine-tuning (6 epochs, learning rate 0.0001 easing to near zero).** The top 100 of the body's 188 layers are unfrozen (they hold about 95% of its weights, since the later layers are the widest) so their features can shift from ImageNet objects toward things that tell places apart: road markings, plants, architecture, signs. The learning rate is small and shrinks along a cosine curve so those layers move gently.
+
+Batch normalization layers stay frozen in both rounds. Their running statistics were computed on ImageNet and are unreliable to update with these batch sizes.
+
+## Partial credit for nearby cells
+
+A normal classifier is trained with one-hot targets: the right cell gets 100% and every other cell 0%. For geolocation that is too harsh, because a guess in the neighboring cell is nearly right, and a guess on another continent is completely wrong.
+
+Instead, each cell's target falls off with its distance from where the photo was actually taken:
+
+```
+target(cell) = softmax(-distance(photo, cell center) / tau)
+```
+
+With `tau` = 75 km, nearly all the weight lands on the photo's own cell and its immediate neighbors, and far cells get essentially nothing. This idea comes from PIGEON (Haas et al., 2024), which calls it haversine label smoothing. Passing `--tau-km 0` switches back to one-hot targets, which makes a clean comparison for the results page.
+
+## Augmentation
+
+During training each photo gets:
+
+- a random square crop covering 80 to 100% of its shorter side, scaled to 224 by 224
+- small random changes to brightness, contrast and saturation
+
+There are **no horizontal flips** (they swap driving side and mirror text) and **no hue changes** (the color of plants and soil is a clue).
+
+Validation, test and the browser all use the same fixed crop: the largest centered square.
+
+## Surviving disconnects
+
+Free Colab sessions can drop. After every epoch the run folder is uploaded to the private model repo `vasishtk1/geosense-models` under `baseline/`:
+
+```
+baseline/
+  last.weights.h5     weights after the latest epoch
+  best.weights.h5     weights from the epoch with the best validation accuracy
+  state.json          epochs done, best epoch, full history and settings
+  results/            results.json, predictions.csv, worst_misses.csv
+  web_model/          model.json, weight shards, cells.json
+```
+
+`python -m training.train --resume` downloads this folder and continues after the last finished epoch.
+
+## Evaluation
+
+The test set is 50,000 photos from the official OpenStreetView-5M test split, never seen in training. Reported numbers:
+
+- percent of guesses within 1, 25, 200, 750 and 2500 km, next to the cell ceiling from `docs/data.md`
+- median error in km
+- right country (the most common country among training photos in the guessed cell)
+- right cell as the first guess, and among the top 5
+
+`worst_misses.csv` lists confident guesses that were more than 2500 km off, for the failure cases on the results page.
+
+## Export for the browser
+
+`training/export.py` saves a TensorFlow SavedModel and converts it with `tensorflowjs_converter` into a graph model with float16 weights, which halves the download with almost no change to the outputs.
+
+The converter runs in its own Python environment. Installing `tensorflowjs` pulls in an older TensorFlow plus packages that clash with each other, so the notebook pins `ydf<0.13` and `setuptools<81` in that separate environment.
+
+The export was checked locally on a small fake dataset: the TensorFlow.js model loaded in Node and its outputs matched the Keras model to within float16 rounding.
+
+## Results
+
+To be filled in after the first full run.
