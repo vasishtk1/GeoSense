@@ -23,7 +23,12 @@ def upload(folder, token, repo_id=DATA_REPO):
     return f"https://huggingface.co/datasets/{repo_id}"
 
 
-def pull(local_dir, token, repo_id=DATA_REPO):
-    """Download the processed dataset into `local_dir` (for training sessions)."""
-    snapshot_download(repo_id=repo_id, repo_type="dataset", local_dir=str(local_dir), token=token)
+def pull(local_dir, token, repo_id=DATA_REPO, allow_patterns=None):
+    """Download the processed dataset into `local_dir` (for training sessions).
+
+    allow_patterns limits the download to matching files, for example
+    ["geocells.csv", "metadata/*"] when the photos are not needed.
+    """
+    snapshot_download(repo_id=repo_id, repo_type="dataset", local_dir=str(local_dir), token=token,
+                      allow_patterns=allow_patterns)
     return local_dir

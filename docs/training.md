@@ -87,7 +87,7 @@ The test set is 50,000 photos from the official OpenStreetView-5M test split, ne
 
 `training/export.py` saves a TensorFlow SavedModel and converts it with `tensorflowjs_converter` into a graph model with float16 weights, which halves the download with almost no change to the outputs.
 
-The converter runs in its own Python environment. Installing `tensorflowjs` pulls in an older TensorFlow plus packages that clash with each other, so the notebook pins `ydf<0.13` and `setuptools<81` in that separate environment.
+The converter runs in its own Python 3.12 environment, made with `uv`. Installing `tensorflowjs` pulls in an older TensorFlow (2.19) plus packages that clash with each other, and that TensorFlow has no build for Colab's Python 3.13. So the notebook has `uv` create a separate environment with its own Python 3.12 and pins `ydf<0.13` and `setuptools<81` there. (Colab's plain `python -m venv` fails because its Python ships without `ensurepip`.)
 
 The export was checked locally on a small fake dataset: the TensorFlow.js model loaded in Node and its outputs matched the Keras model to within float16 rounding.
 

@@ -3,8 +3,9 @@
 Run from the repo root after training:
     python -m training.export --converter /content/tfjs-env/bin/tensorflowjs_converter
 
-The converter lives in its own Python environment because installing it
-replaces the TensorFlow version Colab ships with. The notebook sets that up.
+The converter lives in its own Python 3.12 environment, made with uv. Installing
+it next to Colab's TensorFlow would replace that TensorFlow, and its pinned
+TensorFlow has no build for Colab's newer Python. The notebook sets that up.
 
 Output, in runs/<run>/web_model/:
   model.json, group1-shard*.bin   the graph model, weights stored as float16
@@ -17,12 +18,14 @@ logit per cell. Apply softmax to get probabilities.
 
 import argparse
 import json
+import os
 import shutil
 import subprocess
 from pathlib import Path
 
 import pandas as pd
 
+from data.hub import pull
 from .dataset import IMAGE_SIZE
 from .evaluate import load_trained
 from .hub import push_folder
@@ -62,6 +65,10 @@ def main(argv=None):
     web = run_dir / "web_model"
     for d in (saved, web):
         shutil.rmtree(d, ignore_errors=True)
+
+    if not (Path(args.data_dir) / "geocells.csv").exists():
+        # a fresh session only needs the cell table and metadata, not the photos
+        pull(args.data_dir, token=os.environ.get("HF_TOKEN"), allow_patterns=["geocells.csv", "metadata/*"])
 
     model, _ = load_trained(args.data_dir, run_dir, args.run, args.runs_dir, args.weights)
     model.export(str(saved), format="tf_saved_model")
