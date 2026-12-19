@@ -93,4 +93,29 @@ The export was checked locally on a small fake dataset: the TensorFlow.js model 
 
 ## Results
 
-To be filled in after the first full run.
+First full run, December 2026, on a Colab T4: 8 epochs (2 head only, 6 fine-tuning), 97 minutes, about 0.46 seconds per batch of 128.
+
+**Test set** (50,000 photos, best weights from epoch 8):
+
+| Within | 1 km | 25 km | 200 km | 750 km | 2500 km |
+|---|---|---|---|---|---|
+| Model | 0.0% | 1.5% | 19.8% | 40.2% | 61.8% |
+| Cell ceiling | 0.0% | 4.8% | 63.3% | 95.7% | 99.7% |
+
+- Median error: 1,300 km
+- Right country: 42.9%
+- Right cell as the first guess: 19.6%, in the top 5: 38.4%
+
+**Validation accuracy by epoch** (right cell as the first guess):
+
+| Epoch | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|---|---|---|
+| Train | 7.7% | 13.0% | 20.6% | 24.5% | 27.1% | 29.2% | 30.9% | 31.7% |
+| Validation | 12.4% | 15.4% | 21.8% | 24.2% | 25.5% | 26.5% | 27.5% | 27.6% |
+
+What this says:
+
+- **Fine-tuning mattered most.** Validation went from 15.4% to 21.8% in the first epoch after the body was unfrozen, more than both head-only epochs together.
+- **No real overfitting.** Train and validation stay within about 4 points, so a longer run or a bigger model has room to help.
+- **Validation is higher than test** (27.6% vs 19.6% right cell). The validation photos follow the capped, balanced country mix, while the test set keeps the real-world mix. A likely cause is that the most common test countries are split into many small cells, which are harder to hit, but this has not been checked per country yet.
+- **The input pipeline is the bottleneck.** TensorFlow logged that the GPU sat waiting for batches. Colab's 2 CPU cores cannot decode and crop photos fast enough to keep a T4 busy.
