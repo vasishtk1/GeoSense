@@ -2,10 +2,11 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { EXAMPLES, type Example } from "@/lib/examples";
-import { getModel, type Prediction } from "@/lib/model";
+import { getModel, subscribeToLoad, type LoadState, type Prediction } from "@/lib/model";
 import Examples from "./Examples";
 import MapView from "./MapView";
 import Mark from "./Mark";
+import ModelStatus from "./ModelStatus";
 import PhotoInput, { type Photo } from "./PhotoInput";
 import Results from "./Results";
 import styles from "./GeoSense.module.css";
@@ -24,6 +25,7 @@ export default function GeoSense() {
   const [error, setError] = useState<string | null>(null);
   const [active, setActive] = useState<number | null>(null);
   const [modelName, setModelName] = useState("");
+  const [load, setLoad] = useState<LoadState>({ phase: "idle" });
   const runId = useRef(0);
   const photoUrl = useRef<string | null>(null);
 
@@ -94,6 +96,18 @@ export default function GeoSense() {
     [locate],
   );
 
+  // Start downloading the model as soon as the page opens, so it is usually
+  // ready by the time someone picks a photo.
+  useEffect(() => {
+    const stop = subscribeToLoad(setLoad);
+    getModel().catch(() => {});
+    return stop;
+  }, []);
+
+  const retryLoad = useCallback(() => {
+    getModel().catch(() => {});
+  }, []);
+
   // Paste an image from the clipboard anywhere on the page.
   useEffect(() => {
     function onPaste(e: ClipboardEvent) {
@@ -133,11 +147,13 @@ export default function GeoSense() {
             is trained.
           </p>
 
+          <ModelStatus state={load} onRetry={retryLoad} />
+
           <PhotoInput photo={photo} onFile={handleFile} />
           <Examples examples={EXAMPLES} selected={example?.slug ?? null} onPick={handleExample} />
 
           <div className={styles.status} aria-live="polite">
-            {status === "running" && "Locating..."}
+            {status === "running" && (load.phase === "ready" ? "Locating..." : "Waiting for the model to load...")}
             {status === "error" && <span className={styles.error}>{error}</span>}
           </div>
 
