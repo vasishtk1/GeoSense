@@ -7,6 +7,9 @@ Add --quick for a few minutes of training on a small slice, to check that
 everything works before the long run. Add --resume after a disconnect to
 continue from the last uploaded epoch.
 
+Add --teacher to also learn from the CLIP teacher's labels (Phase 3, see
+training/distill.py). Run training.teacher_head first.
+
 Every epoch saves the latest weights and the best weights so far (by
 validation accuracy) and uploads them to the private model repo.
 """
@@ -24,6 +27,7 @@ import tensorflow as tf
 
 from data.hub import pull
 from .dataset import cell_centers_xyz, make_dataset, shard_files
+from .distill import TARGETS_FOLDER, load_teacher, teacher_lookup
 from .hub import fetch_folder, push_folder
 from .model import build_model, unfreeze_top
 
@@ -40,6 +44,9 @@ def parse_args(argv=None):
     p.add_argument("--finetune-lr", type=float, default=1e-4, help="starting rate, eases to near zero")
     p.add_argument("--unfreeze", type=int, default=100, help="layers at the top of the body to train in round 2")
     p.add_argument("--tau-km", type=float, default=75.0, help="how far partial credit spreads, 0 for one-hot")
+    p.add_argument("--teacher", action="store_true", help="also learn from the teacher's labels")
+    p.add_argument("--teacher-weight", type=float, default=0.7, help="share of the target from the teacher")
+    p.add_argument("--teacher-temp", type=float, default=1.0, help="above 1 spreads the teacher's guesses out")
     p.add_argument("--steps-per-epoch", type=int, default=0, help="0 means one pass over the training set")
     p.add_argument("--val-steps", type=int, default=0, help="0 means the whole validation set")
     p.add_argument("--no-upload", action="store_true")
@@ -123,7 +130,17 @@ def main(argv=None):
     num_train = len(pd.read_parquet(data_dir / "metadata" / "train.parquet", columns=["id"]))
     steps = args.steps_per_epoch or num_train // args.batch_size
 
-    train_ds = make_dataset(shard_files(data_dir, "train"), centers, args.batch_size, True, args.tau_km)
+    teacher = None
+    if args.teacher:
+        path = Path(args.runs_dir) / TARGETS_FOLDER / "targets.npz"
+        if not path.exists():
+            fetch_folder(TARGETS_FOLDER, args.runs_dir)
+        ids, top_cells, logits = load_teacher(path)
+        teacher = teacher_lookup(ids, top_cells, logits, len(cells), args.teacher_temp)
+        print(f"teacher labels for {len(ids)} photos, weight {args.teacher_weight}", flush=True)
+
+    train_ds = make_dataset(shard_files(data_dir, "train"), centers, args.batch_size, True, args.tau_km,
+                            teacher=teacher, teacher_weight=args.teacher_weight)
     val_ds = make_dataset(shard_files(data_dir, "val"), centers, args.batch_size, False, args.tau_km)
     if args.val_steps:
         val_ds = val_ds.take(args.val_steps)

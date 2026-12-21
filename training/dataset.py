@@ -19,6 +19,7 @@ import tensorflow as tf
 
 from data.geo import EARTH_RADIUS_KM, to_xyz
 from data.records import feature_spec
+from .distill import mix_targets
 
 IMAGE_SIZE = 224
 AUTOTUNE = tf.data.AUTOTUNE
@@ -84,12 +85,16 @@ def soft_targets(lat, lon, centers_xyz, tau_km):
     return tf.nn.softmax(-dist_km / tau_km, axis=-1)
 
 
-def make_dataset(files, centers_xyz, batch_size, training, tau_km=75.0, shuffle_buffer=4096, with_info=False):
+def make_dataset(files, centers_xyz, batch_size, training, tau_km=75.0, shuffle_buffer=4096, with_info=False,
+                 teacher=None, teacher_weight=0.0):
     """Build a tf.data pipeline over TFRecord shards.
 
     training=True: shards and photos are shuffled, augmented, and the dataset
     repeats forever (set steps_per_epoch when fitting).
     with_info=True: also yield id, lat, lon, cell and country for evaluation.
+    teacher: a function from photo ids to teacher guesses (training.distill
+    teacher_lookup). The targets then blend in the teacher's guesses with
+    weight teacher_weight.
     """
     ds = tf.data.Dataset.from_tensor_slices(files)
     if training:
@@ -116,6 +121,9 @@ def make_dataset(files, centers_xyz, batch_size, training, tau_km=75.0, shuffle_
 
     def add_targets(images, info):
         targets = soft_targets(info["lat"], info["lon"], centers_xyz, tau_km)
+        if teacher is not None:
+            teacher_probs, found = teacher(info["id"])
+            targets = mix_targets(targets, teacher_probs, found, teacher_weight)
         if with_info:
             return images, targets, info
         return images, targets
