@@ -1,13 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { EXAMPLES, type Example } from "@/lib/examples";
 import { getModel, subscribeToLoad, type LoadState, type Prediction } from "@/lib/model";
+import { mapForCell } from "@/lib/model/cam";
 import Examples from "./Examples";
 import MapView from "./MapView";
 import Mark from "./Mark";
 import ModelStatus from "./ModelStatus";
-import PhotoInput, { type Photo } from "./PhotoInput";
+import PhotoInput, { type Focus, type Photo } from "./PhotoInput";
 import Results from "./Results";
 import styles from "./GeoSense.module.css";
 
@@ -26,6 +27,7 @@ export default function GeoSense() {
   const [active, setActive] = useState<number | null>(null);
   const [modelName, setModelName] = useState("");
   const [load, setLoad] = useState<LoadState>({ phase: "idle" });
+  const [showFocus, setShowFocus] = useState(true);
   const runId = useRef(0);
   const photoUrl = useRef<string | null>(null);
 
@@ -96,6 +98,15 @@ export default function GeoSense() {
     [locate],
   );
 
+  // The activation map for the hovered guess, or the top guess.
+  const focus = useMemo<Focus | null>(() => {
+    if (!prediction?.activation) return null;
+    const index = active ?? 0;
+    const guess = prediction.guesses[index];
+    if (!guess) return null;
+    return { map: mapForCell(prediction.activation, guess.cell.id), label: `#${index + 1}, ${guess.cell.place}` };
+  }, [prediction, active]);
+
   // Start downloading the model as soon as the page opens, so it is usually
   // ready by the time someone picks a photo.
   useEffect(() => {
@@ -144,7 +155,13 @@ export default function GeoSense() {
         <div className={styles.body}>
           <ModelStatus state={load} onRetry={retryLoad} />
 
-          <PhotoInput photo={photo} onFile={handleFile} />
+          <PhotoInput
+            photo={photo}
+            onFile={handleFile}
+            focus={focus}
+            showFocus={showFocus}
+            onToggleFocus={() => setShowFocus((v) => !v)}
+          />
           <Examples examples={EXAMPLES} selected={example?.slug ?? null} onPick={handleExample} />
 
           <div className={styles.status} aria-live="polite">
