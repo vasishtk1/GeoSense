@@ -12,11 +12,44 @@ npm run dev
 
 Then open http://localhost:3000. `npm run build` makes a production build.
 
-## Current state
+## The model
 
-The app runs a **placeholder model** until the trained model is ready (Phase 2). The page says so in a notice above the upload area.
+The app runs the Phase 1 baseline: a fine-tuned MobileNetV3 that picks one of 951 geocells (see `docs/training.md`). On the test set it names the right country 42.9% of the time and lands within 750 km 40.2% of the time.
 
-The placeholder ignores what the photo shows. It hashes a 16 by 16 thumbnail of the photo to pick a region, then spreads probability over nearby cells. So the same photo always gets the same answer, and the output has the shape of a real prediction: a confident area that fades with distance. That lets the whole interface be built and tested before training finishes.
+**Where it comes from.** The converted TensorFlow.js files live in a public Hugging Face repo, [vasishtk1/geosense-mobilenetv3](https://huggingface.co/vasishtk1/geosense-mobilenetv3): `model.json`, two weight shards and `cells.json`, about 8 MB in all. Weights are not committed to git. The training data, checkpoints and results stay in private repos.
+
+**Loading.** `src/lib/model/download.ts` fetches the files from a URL pinned to one commit of that repo, so uploading a new model never changes what a deployed site loads. Download progress is reported in bytes and shown above the upload area. Because a pinned file can never change, the files are kept in the browser's Cache Storage and later visits make no requests for them. The download starts as soon as the page opens, and TensorFlow.js itself is loaded with a dynamic import so it does not slow the first paint.
+
+**Running.** TensorFlow.js uses the GPU through WebGL when it can and falls back to the CPU. One warm-up run happens right after loading, because the first run compiles GPU programs and is slow.
+
+**Photo preparation.** `src/lib/model/preprocess.ts` repeats what training did: take the largest centered square, shrink it to 256 by 256 and then to 224 by 224, and pass RGB values from 0 to 255. Any other preparation would not fail loudly. The model would just quietly do worse.
+
+**Region names.** `src/lib/model/cells.ts` names each cell by its country, using the browser's built-in country names, plus a direction within the country when the country has at least 6 cells ("Southwestern Thailand"). Directions are taken by rank among the country's own cells, so a far-off piece of a country, like Alaska, does not skew them.
+
+## Checking the photo preparation
+
+`scripts/parity/` checks that the browser prepares photos the way training did:
+
+```bash
+# from the repo root, with TensorFlow installed
+python web/scripts/parity/reference.py web/public/examples /tmp/parity
+
+# from web/, with npm run dev running
+npm run parity -- /tmp/parity
+```
+
+`reference.py` prepares each example photo with the Python training code. `check.mjs` opens the app in Chrome, prepares the same photos in the browser, runs the model on both versions and compares.
+
+Results for the four examples (December 2026):
+
+| Photo | Average pixel difference (0 to 255) | Same top guess | Top 5 overlap |
+|---|---|---|---|
+| Brazil | 1.84 | yes | 4 of 5 |
+| Japan | 2.17 | yes | 3 of 5 |
+| Norway | 1.93 | no | 4 of 5 |
+| Thailand | 3.61 | no | 5 of 5 |
+
+An exact match is impossible. Training stored every photo as a re-compressed JPEG, and that step alone moves values by 1.3 to 1.9 levels. Of the browser resizing methods tried, the two-step one used here came closest. The top guess changes on Norway and Thailand because the model is torn between nearby cells there (for Thailand, 26% vs 21%). The same two photos change their top guess between two Python versions that differ only by the JPEG re-compression, so the difference comes from the model's sensitivity, not from the browser.
 
 ## How it is organized
 
@@ -24,9 +57,11 @@ The placeholder ignores what the photo shows. It hashes a 16 by 16 thumbnail of 
 web/
   public/examples/        Four example photos from the OpenStreetView-5M test set
   scripts/                Build helper that copies the MapLibre worker into public/vendor
+  scripts/parity/         Check that browser photo preparation matches training
   src/app/                Root layout, global styles, page, icon
   src/components/
-    GeoSense.tsx          Page state: current photo, prediction, hovered guess
+    GeoSense.tsx          Page state: current photo, prediction, hovered guess, model loading
+    ModelStatus.tsx       Download progress, ready state, retry
     PhotoInput.tsx        Drag and drop, file picker, paste
     Examples.tsx          Example photo picker
     Results.tsx           Top 5 list and, for examples, the true location and error
@@ -35,28 +70,31 @@ web/
     geo.ts                Distance, coordinate formatting, great-circle lines
     examples.ts           Example photos and their true locations
     model/types.ts        The GeoModel interface the UI depends on
-    model/placeholder.ts  The placeholder model
-    model/index.ts        Chooses which model the app uses
+    model/download.ts     Fetches the model files with progress and caching
+    model/preprocess.ts   Prepares a photo exactly like training did
+    model/cells.ts        Names each geocell
+    model/geosense.ts     The TensorFlow.js model
+    model/index.ts        Loads the model once and reports loading progress
 ```
 
-## Swapping in the real model
+## Swapping models
 
 The UI only talks to the `GeoModel` interface in `src/lib/model/types.ts`:
 
 ```ts
 interface GeoModel {
   readonly name: string;
-  readonly isPlaceholder: boolean;
   load(): Promise<void>;
   predict(image: ImageBitmap): Promise<Prediction>;
 }
 ```
 
-In Phase 2, a TensorFlow.js model implements the same interface and `getModel()` in `src/lib/model/index.ts` returns it instead. Its cells will come from `geocells.csv` produced by the data pipeline. No UI code changes.
+Until Phase 2 the app ran a placeholder that implemented the same interface, so the whole interface was built before training finished. The Phase 3 distilled model will replace the current one the same way: upload it to the public repo, then update the pinned revision in `download.ts`.
 
 ## Privacy
 
 - The photo is read with `createImageBitmap` and never sent anywhere. There is no server code.
+- The model is downloaded once from Hugging Face. That request is the same for every visitor and says nothing about the photo.
 - Map tiles come from OpenFreeMap. Like any web map, tile requests show which area of the map is being viewed, but never the photo.
 
 ## Design notes

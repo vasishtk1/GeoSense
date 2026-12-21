@@ -22,7 +22,8 @@ Planned features:
 - **Model training:** Python, TensorFlow / Keras
 - **Base model:** MobileNetV3, fine-tuned for geolocation, later distilled from a larger CLIP model
 - **Dataset:** OpenStreetView-5M (a subset)
-- **In-browser inference:** TensorFlow.js
+- **In-browser inference:** TensorFlow.js (WebGL, with a CPU fallback)
+- **Model hosting:** a public Hugging Face repo for the browser model, private ones for data and checkpoints
 - **Web app:** Next.js, deployed on Vercel
 - **Maps:** MapLibre GL with OpenStreetMap tiles
 - **Training compute:** Google Colab, with processed data stored in a private Hugging Face dataset
@@ -57,7 +58,7 @@ npm install
 npm run dev
 ```
 
-The web app currently uses a placeholder model until training is done. See `docs/web.md`.
+The web app downloads the trained model (about 8 MB) from a public Hugging Face repo the first time it opens, then runs it in the browser. See `docs/web.md`.
 
 ## Repository layout
 
