@@ -60,7 +60,6 @@ export function createTfjsModel(onProgress: (p: Progress) => void = () => {}): T
     get name() {
       return backend === "webgl" ? "MobileNetV3, GPU" : "MobileNetV3, CPU";
     },
-    isPlaceholder: false,
     get backend() {
       return backend;
     },

@@ -19,12 +19,11 @@ export type Prediction = {
 };
 
 /**
- * What the UI needs from a model. The placeholder and the real TensorFlow.js
- * model both implement this, so swapping one for the other touches no UI code.
+ * What the UI needs from a model. Anything that implements this, such as a
+ * future distilled model, can be swapped in without touching UI code.
  */
 export interface GeoModel {
   readonly name: string;
-  readonly isPlaceholder: boolean;
   load(): Promise<void>;
   predict(image: ImageBitmap): Promise<Prediction>;
 }

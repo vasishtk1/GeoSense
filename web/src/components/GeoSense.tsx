@@ -142,11 +142,6 @@ export default function GeoSense() {
         </header>
 
         <div className={styles.body}>
-          <p className={styles.notice}>
-            <strong>Preview build.</strong> Guesses come from a placeholder model while the real one
-            is trained.
-          </p>
-
           <ModelStatus state={load} onRetry={retryLoad} />
 
           <PhotoInput photo={photo} onFile={handleFile} />

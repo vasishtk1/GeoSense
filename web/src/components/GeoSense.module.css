@@ -92,20 +92,6 @@
   }
 }
 
-.notice {
-  margin: 0 0 16px;
-  padding: 8px 10px;
-  border-left: 2px solid var(--accent);
-  background: var(--surface);
-  font-size: 12px;
-  color: var(--ink-2);
-}
-
-.notice strong {
-  font-weight: 500;
-  color: var(--ink);
-}
-
 .status:not(:empty) {
   margin-top: 20px;
   color: var(--ink-2);
