@@ -16,7 +16,7 @@ Then open http://localhost:3000. `npm run build` makes a production build.
 
 The app runs the Phase 1 baseline: a fine-tuned MobileNetV3 that picks one of 951 geocells (see `docs/training.md`). On the test set it names the right country 42.9% of the time and lands within 750 km 40.2% of the time.
 
-**Where it comes from.** The converted TensorFlow.js files live in a public Hugging Face repo, [vasishtk1/geosense-mobilenetv3](https://huggingface.co/vasishtk1/geosense-mobilenetv3): `model.json`, two weight shards and `cells.json`, about 8 MB in all. Weights are not committed to git. The training data, checkpoints and results stay in private repos.
+**Where it comes from.** The converted TensorFlow.js files (with the activation map output added in December 2026) live in a public Hugging Face repo, [vasishtk1/geosense-mobilenetv3](https://huggingface.co/vasishtk1/geosense-mobilenetv3): `model.json`, two weight shards and `cells.json`, about 8 MB in all. Weights are not committed to git. The training data, checkpoints and results stay in private repos.
 
 **Loading.** `src/lib/model/download.ts` fetches the files from a URL pinned to one commit of that repo, so uploading a new model never changes what a deployed site loads. Download progress is reported in bytes and shown above the upload area. Because a pinned file can never change, the files are kept in the browser's Cache Storage and later visits make no requests for them. The download starts as soon as the page opens, and TensorFlow.js itself is loaded with a dynamic import so it does not slow the first paint.
 
@@ -25,6 +25,40 @@ The app runs the Phase 1 baseline: a fine-tuned MobileNetV3 that picks one of 95
 **Photo preparation.** `src/lib/model/preprocess.ts` repeats what training did: take the largest centered square, shrink it to 256 by 256 and then to 224 by 224, and pass RGB values from 0 to 255. Any other preparation would not fail loudly. The model would just quietly do worse.
 
 **Region names.** `src/lib/model/cells.ts` names each cell by its country, using the browser's built-in country names, plus a direction within the country when the country has at least 6 cells ("Southwestern Thailand"). Directions are taken by rank among the country's own cells, so a far-off piece of a country, like Alaska, does not skew them.
+
+## Not confident warning
+
+Results show a "Not confident" note when less than 20% of the model's probability lies within 750 km of its top guess (`src/lib/model/confidence.ts`).
+
+The top cell's own probability is not used, because it is a poor measure. Cells are small and the model was trained to spread credit over neighbors, so a sure guess often looks like several nearby cells at 8% each. The Japan example has a top cell of 8.4% but 98.5% of its probability within 750 km, and its top guess is 12 km off. Summing over an area asks the real question: how sure is the model about this part of the world?
+
+Checked in December 2026:
+
+| Photo | Top cell | Within 750 km | Warning |
+|---|---|---|---|
+| Brazil example | 84.5% | 91.7% | no |
+| Japan example | 8.4% | 98.5% | no |
+| Thailand example | 25.3% | 43.4% | no |
+| Norway example | 4.2% | 22.8% | no |
+| Plain gray image | 1.7% | 3.8% | yes |
+| Smooth gradient | 1.7% | 4.7% | yes |
+| Random noise | 4.0% | 12.6% | yes |
+| Simple drawn indoor scene | 1.7% | 1.8% | yes |
+| Simple drawn face | 2.9% | 24.7% | no |
+
+The drawn face slipped through, and the Norway example (right country) sits just above the line, so a higher threshold would start flagging good guesses. Real selfies are still to be checked.
+
+## What the model looked at (Grad-CAM)
+
+After a guess, the photo preview shows which parts of it pushed the model toward the top guess. Hovering another guess in the list shows the map for that guess, and "Hide focus" turns it off.
+
+**How it is computed.** The model's body turns the photo into a 7 by 7 grid of 960 features, which is averaged and scored by one final dense layer. The exported model (`training/model.py` `with_cam`) also applies that dense layer to each grid square before averaging, so it returns a 7 by 7 score map for every cell alongside the normal output. Averaging and the dense layer are both linear, so the average of the map is exactly the model's score, which a unit test checks.
+
+The browser (`src/lib/model/cam.ts`) then compares each square's score for the chosen cell with the probability-weighted average over all cells, keeps positive values and scales to 0 to 1. That is exactly Grad-CAM taken on the cell's log probability: for this model shape, the gradient of log p for a cell is that cell's weights minus the probability-weighted average of all cells' weights, so no gradient computation is needed in the browser.
+
+Explaining the log probability instead of the raw score matters. The raw score map also lights up features that raise every cell at once, such as "this is a paved road", and on the Norway example it covered almost the whole photo. The log probability version only shows what favors this cell over the others: the orange center line in the Japan example, the double yellow line in Brazil, power poles and a palm tree in Thailand.
+
+**What it is not.** The grid is 7 by 7, so it points at areas of the photo, not exact objects. It shows what raised the score, not proof that the model understands a sign or a plant. The model only sees the centered square of the photo, so the cropped-off sides are faded.
 
 ## Checking the photo preparation
 
@@ -62,6 +96,7 @@ web/
   src/components/
     GeoSense.tsx          Page state: current photo, prediction, hovered guess, model loading
     ModelStatus.tsx       Download progress, ready state, retry
+    FocusOverlay.tsx      Draws an activation map over the photo
     PhotoInput.tsx        Drag and drop, file picker, paste
     Examples.tsx          Example photo picker
     Results.tsx           Top 5 list and, for examples, the true location and error
@@ -73,6 +108,8 @@ web/
     model/download.ts     Fetches the model files with progress and caching
     model/preprocess.ts   Prepares a photo exactly like training did
     model/cells.ts        Names each geocell
+    model/confidence.ts   Share of probability near the top guess, for the warning
+    model/cam.ts          Activation maps (Grad-CAM) for any guess
     model/geosense.ts     The TensorFlow.js model
     model/index.ts        Loads the model once and reports loading progress
 ```

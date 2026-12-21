@@ -8,7 +8,7 @@
  */
 
 const REPO = "vasishtk1/geosense-mobilenetv3";
-const REVISION = "fc03dd74b048044a5cdf1eeeaaf4c6bdb1bffa8c";
+const REVISION = "767fc5b12f8f60a01a732ce340605256636920cf";
 const CACHE_NAME = `geosense-model-${REVISION.slice(0, 12)}`;
 
 export const MODEL_REPO_URL = `https://huggingface.co/${REPO}`;

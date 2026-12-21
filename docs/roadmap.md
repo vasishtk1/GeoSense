@@ -26,7 +26,7 @@ GeoSense is built in phases. Each phase produces something that works on its own
 ## Phase 3: Depth
 
 - Distillation: fine-tune a large CLIP teacher, then train the small MobileNet student to copy it. Report the accuracy and size trade-off.
-- Grad-CAM explanation overlay, computed in the browser.
+- Grad-CAM explanation overlay, computed in the browser. Done in December 2026, along with a warning when the model is not confident.
 - Similar images: a compressed embedding index plus thumbnails fetched by ID.
 - Results tab: accuracy charts, teacher vs student, failure cases.
 

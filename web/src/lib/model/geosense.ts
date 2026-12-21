@@ -67,7 +67,9 @@ export function createTfjsModel(onProgress: (p: Progress) => void = () => {}): T
     cam?.dispose();
     return {
       probs: probData as Float32Array,
-      activation: camData ? { values: camData as Float32Array, numCells: cells.length } : null,
+      activation: camData
+        ? { values: camData as Float32Array, numCells: cells.length, probs: probData as Float32Array }
+        : null,
     };
   }
 
