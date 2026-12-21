@@ -2,6 +2,8 @@
 
 Guess where a photo was taken, privately, in your browser.
 
+**Live demo:** https://geo-sense-two.vercel.app
+
 ## About
 
 Upload a photo and GeoSense predicts where in the world it was taken. It shows its top guesses on a map, highlights the parts of the image that drove the prediction, and finds similar photos with known locations.
