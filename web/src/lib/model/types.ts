@@ -14,6 +14,8 @@ export type Prediction = {
   guesses: Guess[];
   /** Every cell with non-trivial probability, for the heatmap. */
   distribution: Guess[];
+  /** Share of probability within a few hundred km of the top guess, 0 to 1. */
+  areaConfidence: number;
   /** Time spent running the model on this device. */
   elapsedMs: number;
 };

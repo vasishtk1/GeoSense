@@ -3,6 +3,7 @@ import "@tensorflow/tfjs-backend-webgl";
 import * as tf from "@tensorflow/tfjs-core";
 import { loadGraphModelSync, type GraphModel } from "@tensorflow/tfjs-converter";
 import { parseCells } from "./cells";
+import { areaConfidence } from "./confidence";
 import { downloadModel, type Progress } from "./download";
 import { INPUT_SIZE, prepare } from "./preprocess";
 import type { Cell, GeoModel, Guess, Prediction } from "./types";
@@ -90,7 +91,12 @@ export function createTfjsModel(onProgress: (p: Progress) => void = () => {}): T
       });
       distribution.sort((a, b) => b.probability - a.probability);
 
-      return { guesses: distribution.slice(0, TOP_K), distribution, elapsedMs };
+      return {
+        guesses: distribution.slice(0, TOP_K),
+        distribution,
+        areaConfidence: areaConfidence(distribution),
+        elapsedMs,
+      };
     },
   };
 }

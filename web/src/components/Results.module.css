@@ -134,3 +134,17 @@
   font-weight: 500;
   color: var(--ink);
 }
+
+.unsure {
+  margin: 0 0 12px;
+  padding: 8px 10px;
+  border-left: 2px solid var(--accent);
+  background: var(--surface);
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+.unsure strong {
+  font-weight: 500;
+  color: var(--ink);
+}

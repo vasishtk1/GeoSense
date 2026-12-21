@@ -1,6 +1,7 @@
 import type { Example } from "@/lib/examples";
 import { formatCoord, formatKm, haversineKm } from "@/lib/geo";
 import type { Prediction } from "@/lib/model";
+import { AREA_RADIUS_KM, LOW_CONFIDENCE } from "@/lib/model/confidence";
 import styles from "./Results.module.css";
 
 type Props = {
@@ -31,6 +32,14 @@ export default function Results({ prediction, actual, active, onActivate, modelN
           device
         </span>
       </div>
+
+      {prediction.areaConfidence < LOW_CONFIDENCE && (
+        <p className={styles.unsure}>
+          <strong>Not confident.</strong> Only {Math.round(prediction.areaConfidence * 100)}% of its
+          confidence is within {AREA_RADIUS_KM} km of the top guess. GeoSense works best on outdoor,
+          street-level photos.
+        </p>
+      )}
 
       <ol className={styles.list}>
         {prediction.guesses.map((guess, i) => (
