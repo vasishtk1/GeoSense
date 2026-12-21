@@ -8,7 +8,8 @@
     "prebuild": "node scripts/copy-maplibre-worker.mjs",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "parity": "node scripts/parity/check.mjs"
   },
   "dependencies": {
     "@tensorflow/tfjs-backend-cpu": "^4.22.0",
@@ -26,6 +27,7 @@
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
+    "playwright-core": "^1.66.1",
     "typescript": "^5"
   }
 }

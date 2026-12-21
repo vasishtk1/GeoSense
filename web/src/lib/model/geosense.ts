@@ -74,6 +74,10 @@ export function createTfjsModel(onProgress: (p: Progress) => void = () => {}): T
       graph = loadGraphModelSync([files.modelJson as tf.io.ModelJSON, files.weights]);
       // The first run compiles GPU programs and is slow; do it now, not on the user's photo.
       await run(new Float32Array(INPUT_SIZE * INPUT_SIZE * 3));
+      // Hook for scripts/parity/check.mjs. Stripped from production builds.
+      if (process.env.NODE_ENV === "development") {
+        Object.assign(window, { __geosense: { run, prepare } });
+      }
     },
 
     async predict(image: ImageBitmap): Promise<Prediction> {
