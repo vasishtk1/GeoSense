@@ -1,5 +1,7 @@
 # GeoSense
 
+[![CI](https://github.com/vasishtk1/GeoSense/actions/workflows/ci.yml/badge.svg)](https://github.com/vasishtk1/GeoSense/actions/workflows/ci.yml)
+
 Guess where a photo was taken, privately, in your browser.
 
 **Live demo:** https://geo-sense-two.vercel.app
@@ -75,5 +77,6 @@ GeoSense/
   tests/             Unit tests for the data pipeline and training code
   web/               Next.js app that runs the model in the browser
   docs/              All project documentation
+  .github/           CI: Python tests, web lint and build on every push
 ```
 
