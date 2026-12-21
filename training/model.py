@@ -45,3 +45,24 @@ def unfreeze_top(body, num_layers):
     cutoff = len(body.layers) - num_layers
     for i, layer in enumerate(body.layers):
         layer.trainable = i >= cutoff and not isinstance(layer, layers.BatchNormalization)
+
+
+def with_cam(model, body):
+    """The same model, also returning a class activation map (CAM) for the browser.
+
+    The body ends in a 7 by 7 grid of 960 features, which is averaged and then
+    scored by the final layer. Scoring each grid square before averaging gives
+    a 7 by 7 map per cell: how much each part of the photo pushed toward that
+    cell. Averaging and scoring are both linear, so the average of the map is
+    exactly the original score. This is why the map needs no gradients here:
+    for a model that ends in average pooling plus one dense layer, Grad-CAM
+    gives the same map up to a constant factor.
+
+    Outputs: [logits (batch, cells), cam (batch, 7, 7, cells)].
+    """
+    grid_body = keras.Model(body.input, body.layers[-2].output)  # the layer before avg_pool
+    inputs = keras.Input((IMAGE_SIZE, IMAGE_SIZE, 3), name="image")
+    grid = grid_body(inputs, training=False)
+    cam = model.get_layer("cells")(grid)  # the dense layer, applied to every grid square
+    logits = layers.GlobalAveragePooling2D(name="logits")(cam)
+    return keras.Model(inputs, [logits, cam], name="geosense_cam")

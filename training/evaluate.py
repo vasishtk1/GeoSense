@@ -41,15 +41,18 @@ def parse_args(argv=None):
     return p.parse_args(argv)
 
 
-def load_trained(data_dir, run_dir, run, runs_dir, weights):
-    """Rebuild the model and load trained weights, downloading them if needed."""
+def load_trained(data_dir, run_dir, run, runs_dir, weights, with_body=False):
+    """Rebuild the model and load trained weights, downloading them if needed.
+
+    Returns (model, cells), or (model, body) with with_body=True.
+    """
     cells = pd.read_csv(Path(data_dir) / "geocells.csv")
     path = Path(run_dir) / f"{weights}.weights.h5"
     if not path.exists():
         fetch_folder(run, runs_dir)
-    model, _ = build_model(len(cells), pretrained=False)
+    model, body = build_model(len(cells), pretrained=False)
     model.load_weights(path)
-    return model, cells
+    return (model, body) if with_body else (model, cells)
 
 
 def predict_top_k(model, ds, k=5, max_batches=0):

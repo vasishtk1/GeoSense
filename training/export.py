@@ -12,8 +12,13 @@ Output, in runs/<run>/web_model/:
   cells.json                      cell centers and countries, in output order
 
 The browser model takes a batch of 224 by 224 RGB images with raw 0 to 255
-pixel values (the largest centered square of the photo) and returns one
-logit per cell. Apply softmax to get probabilities.
+pixel values (the largest centered square of the photo) and returns two
+outputs: one logit per cell (apply softmax to get probabilities), and a 7 by
+7 map per cell showing which parts of the photo pushed toward it (see
+training/model.py with_cam).
+
+Add --public to also upload the web model to the public repo the site loads
+from. Its new commit id then goes into web/src/lib/model/download.ts.
 """
 
 import argparse
@@ -28,7 +33,8 @@ import pandas as pd
 from data.hub import pull
 from .dataset import IMAGE_SIZE
 from .evaluate import load_trained
-from .hub import push_folder
+from .hub import PUBLIC_REPO, push_folder
+from .model import with_cam
 from .metrics import cell_countries
 
 
@@ -40,6 +46,7 @@ def parse_args(argv=None):
     p.add_argument("--weights", default="best")
     p.add_argument("--converter", default="tensorflowjs_converter", help="path to tensorflowjs_converter")
     p.add_argument("--no-upload", action="store_true")
+    p.add_argument("--public", action="store_true", help="also upload to the public repo the website loads from")
     return p.parse_args(argv)
 
 
@@ -49,7 +56,7 @@ def write_cells(data_dir, path):
     countries = cell_countries(train, len(cells))
     payload = {
         "input": {"size": IMAGE_SIZE, "pixels": "0-255", "crop": "largest centered square"},
-        "output": "logits, apply softmax",
+        "outputs": ["logits (batch, cells), apply softmax", "cam (batch, 7, 7, cells)"],
         "cells": [
             {"lat": round(float(lat), 4), "lon": round(float(lon), 4), "country": str(c)}
             for lat, lon, c in zip(cells["lat"], cells["lon"], countries)
@@ -70,8 +77,8 @@ def main(argv=None):
         # a fresh session only needs the cell table and metadata, not the photos
         pull(args.data_dir, token=os.environ.get("HF_TOKEN"), allow_patterns=["geocells.csv", "metadata/*"])
 
-    model, _ = load_trained(args.data_dir, run_dir, args.run, args.runs_dir, args.weights)
-    model.export(str(saved), format="tf_saved_model")
+    model, body = load_trained(args.data_dir, run_dir, args.run, args.runs_dir, args.weights, with_body=True)
+    with_cam(model, body).export(str(saved), format="tf_saved_model")
 
     subprocess.run([
         args.converter,
@@ -91,6 +98,9 @@ def main(argv=None):
     if not args.no_upload:
         push_folder(web, f"{args.run}/web_model", f"{args.run}: tfjs export")
         print("uploaded web model")
+    if args.public:
+        commit = push_folder(web, None, f"{args.run}: web model with activation maps", repo_id=PUBLIC_REPO)
+        print(f"uploaded to {PUBLIC_REPO}, commit {commit}")
 
 
 if __name__ == "__main__":
