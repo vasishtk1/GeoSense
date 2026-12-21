@@ -1,4 +1,5 @@
 import type { LatLon } from "../geo";
+import type { ActivationMaps } from "./cam";
 
 /** One of the map regions the model chooses between. */
 export type Cell = LatLon & {
@@ -16,6 +17,8 @@ export type Prediction = {
   distribution: Guess[];
   /** Share of probability within a few hundred km of the top guess, 0 to 1. */
   areaConfidence: number;
+  /** Which parts of the photo pushed toward each cell, if the model exports them. */
+  activation: ActivationMaps | null;
   /** Time spent running the model on this device. */
   elapsedMs: number;
 };

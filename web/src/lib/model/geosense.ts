@@ -2,6 +2,7 @@ import "@tensorflow/tfjs-backend-cpu";
 import "@tensorflow/tfjs-backend-webgl";
 import * as tf from "@tensorflow/tfjs-core";
 import { loadGraphModelSync, type GraphModel } from "@tensorflow/tfjs-converter";
+import type { ActivationMaps } from "./cam";
 import { parseCells } from "./cells";
 import { areaConfidence } from "./confidence";
 import { downloadModel, type Progress } from "./download";
@@ -44,17 +45,34 @@ export function createTfjsModel(onProgress: (p: Progress) => void = () => {}): T
   let cells: Cell[] = [];
   let backend = "";
 
-  async function run(input: Float32Array): Promise<Float32Array> {
+  /**
+   * Run the model on a prepared input. Returns probabilities for every cell
+   * and, when the model exports them, the 7 x 7 activation maps. TensorFlow.js
+   * does not promise an output order, so the two are told apart by rank.
+   */
+  async function infer(input: Float32Array): Promise<{ probs: Float32Array; activation: ActivationMaps | null }> {
     if (!graph) throw new Error("The model is not loaded yet.");
     const model = graph;
-    const probs = tf.tidy(() => {
+    // tidy frees every intermediate tensor except the ones returned
+    const [probs, cam] = tf.tidy(() => {
       const x = tf.tensor4d(input, [1, INPUT_SIZE, INPUT_SIZE, 3]);
-      const logits = model.predict(x) as tf.Tensor;
-      return tf.softmax(logits);
-    });
-    const data = (await probs.data()) as Float32Array;
+      const out = model.predict(x);
+      const outputs = Array.isArray(out) ? out : out instanceof tf.Tensor ? [out] : Object.values(out);
+      const logits = outputs.find((t) => t.rank === 2)!;
+      const maps = outputs.find((t) => t.rank === 4);
+      return maps ? [tf.softmax(logits), maps] : [tf.softmax(logits)];
+    }) as [tf.Tensor, tf.Tensor?];
+    const [probData, camData] = await Promise.all([probs.data(), cam ? cam.data() : null]);
     probs.dispose();
-    return data;
+    cam?.dispose();
+    return {
+      probs: probData as Float32Array,
+      activation: camData ? { values: camData as Float32Array, numCells: cells.length } : null,
+    };
+  }
+
+  async function run(input: Float32Array): Promise<Float32Array> {
+    return (await infer(input)).probs;
   }
 
   return {
@@ -76,13 +94,13 @@ export function createTfjsModel(onProgress: (p: Progress) => void = () => {}): T
       await run(new Float32Array(INPUT_SIZE * INPUT_SIZE * 3));
       // Hook for scripts/parity/check.mjs. Stripped from production builds.
       if (process.env.NODE_ENV === "development") {
-        Object.assign(window, { __geosense: { run, prepare } });
+        Object.assign(window, { __geosense: { run, infer, prepare } });
       }
     },
 
     async predict(image: ImageBitmap): Promise<Prediction> {
       const start = performance.now();
-      const probs = await run(prepare(image));
+      const { probs, activation } = await infer(prepare(image));
       const elapsedMs = performance.now() - start;
 
       const distribution: Guess[] = [];
@@ -95,6 +113,7 @@ export function createTfjsModel(onProgress: (p: Progress) => void = () => {}): T
         guesses: distribution.slice(0, TOP_K),
         distribution,
         areaConfidence: areaConfidence(distribution),
+        activation,
         elapsedMs,
       };
     },
