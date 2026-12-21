@@ -11,8 +11,8 @@ export type Photo = {
   height: number;
 };
 
-/** An activation map to draw over the photo, and which guess it explains. */
-export type Focus = { map: Float32Array; label: string };
+/** An activation map to draw over the photo. */
+export type Focus = { map: Float32Array };
 
 type Props = {
   photo: Photo | null;
@@ -91,13 +91,6 @@ export default function PhotoInput({ photo, onFile, focus, showFocus, onToggleFo
             </span>
             {input}
           </figcaption>
-          {focus && showFocus && (
-            <p className={styles.focusNote}>
-              Shaded: the parts of the photo that pushed the model toward{" "}
-              <strong>{focus.label}</strong>.
-              {photo.width !== photo.height && " The faded sides are cropped off before the model sees the photo."}
-            </p>
-          )}
         </figure>
       ) : (
         <label htmlFor={inputId} className={styles.drop}>

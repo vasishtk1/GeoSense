@@ -104,7 +104,7 @@ export default function GeoSense() {
     const index = active ?? 0;
     const guess = prediction.guesses[index];
     if (!guess) return null;
-    return { map: mapForCell(prediction.activation, guess.cell.id), label: `#${index + 1}, ${guess.cell.place}` };
+    return { map: mapForCell(prediction.activation, guess.cell.id) };
   }, [prediction, active]);
 
   // Start downloading the model as soon as the page opens, so it is usually

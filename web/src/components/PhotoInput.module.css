@@ -121,15 +121,3 @@
 .replace:hover {
   color: var(--ink);
 }
-
-.focusNote {
-  margin: 6px 0 0;
-  font-size: 12px;
-  line-height: 1.45;
-  color: var(--ink-2);
-}
-
-.focusNote strong {
-  font-weight: 500;
-  color: var(--ink);
-}
