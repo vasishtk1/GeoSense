@@ -1,0 +1,190 @@
+.figure {
+  margin: 16px 0 0;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.keyBar {
+  width: 14px;
+  height: 8px;
+  border-radius: 0 2px 2px 0;
+  background: var(--accent);
+}
+
+.keyTick {
+  width: 2px;
+  height: 14px;
+  background: var(--ink-2);
+}
+
+.chart {
+  margin-top: 14px;
+}
+
+.row,
+.axis {
+  display: grid;
+  grid-template-columns: 76px 1fr 52px;
+  align-items: center;
+  column-gap: 14px;
+}
+
+.row {
+  height: 34px;
+  outline-offset: 0;
+}
+
+.label {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  color: var(--ink-2);
+  text-align: right;
+}
+
+/* Hairline gridlines at 0, 25, 50, 75 and 100%. */
+.track {
+  position: relative;
+  height: 100%;
+  background-image: linear-gradient(to right, var(--rule) 1px, transparent 1px);
+  background-size: 25% 100%;
+  border-right: 1px solid var(--rule);
+}
+
+.bar {
+  position: absolute;
+  left: 0;
+  top: 11px;
+  height: 12px;
+  border-radius: 0 4px 4px 0;
+  background: var(--accent);
+  transition: filter 120ms var(--ease);
+}
+
+.tick {
+  position: absolute;
+  top: 6px;
+  width: 2px;
+  height: 22px;
+  margin-left: -1px;
+  background: var(--ink-2);
+}
+
+.value {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  text-align: right;
+}
+
+.tip {
+  position: absolute;
+  bottom: calc(100% - 2px);
+  left: 0;
+  z-index: 1;
+  padding: 4px 8px;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-size: 12px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 120ms var(--ease);
+}
+
+.tip strong {
+  font-weight: 600;
+  margin-right: 3px;
+}
+
+.tipSub {
+  color: var(--ink-2);
+}
+
+.row:hover .tip,
+.row:focus-visible .tip {
+  opacity: 1;
+}
+
+.row:hover .bar,
+.row:focus-visible .bar {
+  filter: brightness(1.12);
+}
+
+.axis {
+  height: 22px;
+}
+
+.axisTrack {
+  position: relative;
+  height: 100%;
+}
+
+.axisTrack span {
+  position: absolute;
+  top: 4px;
+  transform: translateX(-50%);
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  color: var(--ink-3);
+}
+
+.axisTrack span[data-edge="start"] {
+  transform: none;
+}
+
+.axisTrack span[data-edge="end"] {
+  transform: translateX(-100%);
+}
+
+.table {
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+.table summary {
+  cursor: pointer;
+  width: max-content;
+}
+
+.table table {
+  margin-top: 8px;
+  border-collapse: collapse;
+}
+
+.table th,
+.table td {
+  padding: 4px 24px 4px 0;
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+  font-weight: 400;
+}
+
+.table td {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+@media (max-width: 640px) {
+  .row,
+  .axis {
+    grid-template-columns: 64px 1fr 46px;
+    column-gap: 10px;
+  }
+}

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Mark from "@/components/Mark";
+import DistanceChart from "@/components/results/DistanceChart";
 import ModelTable from "@/components/results/ModelTable";
 import { HEADLINE, NUM_CELLS, TEST_PHOTOS, formatKm, formatPct } from "@/lib/results";
 import { DOCS_URL, REPO_URL } from "@/lib/site";
@@ -50,6 +51,17 @@ export default function ResultsPage() {
             </div>
           ))}
         </dl>
+
+        <section className={styles.section} aria-labelledby="distance">
+          <div className={styles.sectionHead}>
+            <h2 id="distance">How far off the guesses land</h2>
+          </div>
+          <p className={styles.note}>
+            The gap to each tick is the room left for a better model. Getting within 1 km is out of
+            reach for this approach: a region&rsquo;s center is rarely that close to the photo.
+          </p>
+          <DistanceChart />
+        </section>
 
         <section className={styles.section} aria-labelledby="compare">
           <div className={styles.sectionHead}>
