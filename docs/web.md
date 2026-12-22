@@ -145,6 +145,8 @@ Until Phase 2 the app ran a placeholder that implemented the same interface, so 
 - The photo is read with `createImageBitmap` and never sent anywhere. There is no server code.
 - The model is downloaded once from Hugging Face. That request is the same for every visitor and says nothing about the photo.
 - Map tiles come from OpenFreeMap. Like any web map, tile requests show which area of the map is being viewed, but never the photo.
+- Vercel Web Analytics counts page views (page, referrer, country, device type). It uses no cookies, and nothing about the photo or the guesses is sent. Nothing is sent in local development.
+- To keep your own visits out of the counts, open the site once with `?analytics=off` (for example `https://geo-sense-two.vercel.app/?analytics=off`) in each browser you use. That browser is remembered until `?analytics=on` or clearing site data (`src/components/SiteAnalytics.tsx`).
 
 ## Design notes
 
