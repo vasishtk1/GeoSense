@@ -24,7 +24,8 @@ Planned features:
 ## Tech stack
 
 - **Model training:** Python, TensorFlow / Keras
-- **Base model:** MobileNetV3, fine-tuned for geolocation, later distilled from a larger CLIP model
+- **Base model:** MobileNetV3, fine-tuned for geolocation
+- **Distillation teacher:** CLIP ViT-L/14 (PyTorch, used only during training)
 - **Dataset:** OpenStreetView-5M (a subset)
 - **In-browser inference:** TensorFlow.js (WebGL, with a CPU fallback)
 - **Model hosting:** a public Hugging Face repo for the browser model, private ones for data and checkpoints
@@ -52,7 +53,7 @@ python -m pytest -q
 
 To build the dataset, open `notebooks/00_prepare_data.ipynb` in Colab and run it top to bottom. See `docs/data.md` for details.
 
-To train the model, open `notebooks/01_train_baseline.ipynb` on a GPU runtime and run it top to bottom. See `docs/training.md`.
+To train the model, open `notebooks/01_train_baseline.ipynb` on a GPU runtime and run it top to bottom. See `docs/training.md`. The distillation experiment uses `02_teacher.ipynb` and `03_distill.ipynb`, see `docs/distillation.md`.
 
 To run the web app locally:
 
