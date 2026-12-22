@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { EXAMPLES, type Example } from "@/lib/examples";
 import { getModel, subscribeToLoad, type LoadState, type Prediction } from "@/lib/model";
@@ -10,9 +11,9 @@ import Mark from "./Mark";
 import ModelStatus from "./ModelStatus";
 import PhotoInput, { type Focus, type Photo } from "./PhotoInput";
 import Results from "./Results";
+import { REPO_URL } from "@/lib/site";
 import styles from "./GeoSense.module.css";
 
-const REPO_URL = "https://github.com/vasishtk1/GeoSense";
 const MAX_BYTES = 25 * 1024 * 1024;
 const ACCEPTED = ["image/jpeg", "image/png", "image/webp"];
 
@@ -141,9 +142,12 @@ export default function GeoSense() {
               <Mark />
               GeoSense
             </span>
-            <a className={styles.source} href={REPO_URL} target="_blank" rel="noreferrer">
-              Source
-            </a>
+            <nav className={styles.links}>
+              <Link href="/results">Results</Link>
+              <a href={REPO_URL} target="_blank" rel="noreferrer">
+                Source
+              </a>
+            </nav>
           </div>
           <h1 className={styles.title}>Where was this photo taken?</h1>
           <p className={styles.lede}>

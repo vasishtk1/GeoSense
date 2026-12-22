@@ -1,0 +1,77 @@
+.wrap {
+  margin-top: 16px;
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  min-width: 620px;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.table th,
+.table td {
+  padding: 10px 0 10px 16px;
+  border-bottom: 1px solid var(--rule);
+  text-align: right;
+  vertical-align: baseline;
+}
+
+.table thead th {
+  padding-top: 0;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--ink-2);
+  border-bottom-color: var(--rule-strong);
+}
+
+.table thead th {
+  white-space: nowrap;
+}
+
+.group th,
+.group td {
+  padding-bottom: 4px;
+  border-bottom: 0;
+}
+
+.group th {
+  text-align: center;
+  border-bottom: 1px solid var(--rule-strong);
+}
+
+.table th:first-child {
+  padding-left: 0;
+  text-align: left;
+}
+
+.table td {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.name {
+  display: block;
+  font-weight: 500;
+}
+
+.sub {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--ink-3);
+}
+
+/* The model this site runs gets a small accent mark. */
+tr[data-live] .name::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin: 0 7px 1px 0;
+  border-radius: 50%;
+  background: var(--accent);
+}
