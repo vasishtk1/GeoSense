@@ -8,18 +8,28 @@ Guess where a photo was taken, privately, in your browser.
 
 ## About
 
-Upload a photo and GeoSense predicts where in the world it was taken. It shows its top guesses on a map, highlights the parts of the image that drove the prediction, and finds similar photos with known locations.
+Upload a photo and GeoSense predicts where in the world it was taken. It shows its top guesses on a map and highlights the parts of the image that drove the prediction.
 
 The model runs entirely in the browser with TensorFlow.js. Your photo is never uploaded to a server.
 
-Planned features:
+Features:
 
 - Top 5 location guesses with a probability heatmap on the map
-- Explanation heatmap (Grad-CAM) showing which parts of the photo mattered
+- Grad-CAM heatmap showing which parts of the photo mattered
+- A warning when the model is not confident about any one area
+- A [results page](https://geo-sense-two.vercel.app/results) with accuracy at each distance and a comparison with a much bigger model
+
+Planned:
+
 - Similar photos from the training set and where they were taken
 - A mode where you guess a photo's location and compete with the model
-- A results page with accuracy at different distance levels and failure cases
 - Opt-in contributions: drop a pin to label your own photo, stored only as an embedding and a city-level location
+
+## How it works
+
+![Architecture: the model is trained offline on Colab, then runs in the browser](docs/architecture.svg)
+
+Training happens offline. A pretrained MobileNetV3 is fine-tuned on 200,000 street photos from OpenStreetView-5M to pick which of 951 map regions a photo comes from, then converted to TensorFlow.js (8 MB). The site is a static Next.js page: the browser downloads the model once, crops the photo to the 224 by 224 square the model expects and runs it on the GPU with WebGL. The top guesses go on the map, and a Grad-CAM overlay shows which parts of the photo pushed the model toward each guess.
 
 ## Tech stack
 
