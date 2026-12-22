@@ -31,6 +31,18 @@ Planned:
 
 Training happens offline. A pretrained MobileNetV3 is fine-tuned on 200,000 street photos from OpenStreetView-5M to pick which of 951 map regions a photo comes from, then converted to TensorFlow.js (8 MB). The site is a static Next.js page: the browser downloads the model once, crops the photo to the 224 by 224 square the model expects and runs it on the GPU with WebGL. The top guesses go on the map, and a Grad-CAM overlay shows which parts of the photo pushed the model toward each guess.
 
+## Results
+
+Measured on 50,000 test photos the model never saw during training. Each guess is the center of one of 951 regions, so even a perfect pick can be tens of kilometers off; the second row is that ceiling.
+
+| Guesses within | 25 km | 200 km | 750 km | 2,500 km |
+|---|---|---|---|---|
+| GeoSense (8 MB, runs in the browser) | 1.5% | 19.8% | 40.2% | 61.8% |
+| Best possible with 951 regions | 4.8% | 63.3% | 95.7% | 99.7% |
+| CLIP ViT-L/14 teacher (about 600 MB) | 1.9% | 25.2% | 56.5% | 80.2% |
+
+Median error is 1,300 km and the right country comes first 42.9% of the time. A first attempt at distilling CLIP into the small model came out about even (`docs/distillation.md`). Charts and the training curve are on the [results page](https://geo-sense-two.vercel.app/results).
+
 ## Tech stack
 
 - **Model training:** Python, TensorFlow / Keras

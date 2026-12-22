@@ -22,7 +22,7 @@ GeoSense guesses where a photo was taken. The model runs entirely in the browser
 ## Documentation
 
 - All documentation goes in `docs/`.
-- The root `README.md` covers only: project description, tech stack, setup, and how the root directory is organized. Keep its directory section in sync when top-level folders change.
+- The root `README.md` covers only: project description, how it works (architecture diagram), headline results, tech stack, setup, and how the root directory is organized. Keep its directory section in sync when top-level folders change.
 
 ## Working style
 
