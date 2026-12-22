@@ -93,6 +93,7 @@ web/
   scripts/                Build helper that copies the MapLibre worker into public/vendor
   scripts/parity/         Check that browser photo preparation matches training
   src/app/                Root layout, global styles, page, icon
+  src/app/results/        The results page
   src/components/
     GeoSense.tsx          Page state: current photo, prediction, hovered guess, model loading
     ModelStatus.tsx       Download progress, ready state, retry
@@ -101,8 +102,11 @@ web/
     Examples.tsx          Example photo picker
     Results.tsx           Top 5 list and, for examples, the true location and error
     MapView.tsx           Globe, probability heatmap, numbered pins, error line
+    results/              Results page charts and the model comparison table
   src/lib/
     geo.ts                Distance, coordinate formatting, great-circle lines
+    results.ts            Test numbers shown on the results page
+    site.ts               Repo and docs links
     examples.ts           Example photos and their true locations
     model/types.ts        The GeoModel interface the UI depends on
     model/download.ts     Fetches the model files with progress and caching
@@ -113,6 +117,14 @@ web/
     model/geosense.ts     The TensorFlow.js model
     model/index.ts        Loads the model once and reports loading progress
 ```
+
+## Results page
+
+`/results` shows how accurate the live model is on the 50,000 test photos: headline numbers, a chart of guesses within each distance against the best possible with these regions, the comparison with the CLIP teacher and the distilled model, the training curve, and known limits.
+
+The numbers live in `src/lib/results.ts`, copied by hand from the evaluation output. When the site switches models, update that file in the same commit as the new revision in `download.ts`.
+
+The charts are hand-written HTML and SVG rather than a chart library, styled with the same tokens as the rest of the site. Each has a hover readout, works with the keyboard and has a "Show as a table" view, so no value is only reachable by hovering.
 
 ## Swapping models
 

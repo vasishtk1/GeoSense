@@ -3,6 +3,7 @@ import Link from "next/link";
 import Mark from "@/components/Mark";
 import DistanceChart from "@/components/results/DistanceChart";
 import ModelTable from "@/components/results/ModelTable";
+import TrainingCurve from "@/components/results/TrainingCurve";
 import { HEADLINE, NUM_CELLS, TEST_PHOTOS, formatKm, formatPct } from "@/lib/results";
 import { DOCS_URL, REPO_URL } from "@/lib/site";
 import styles from "./page.module.css";
@@ -75,6 +76,19 @@ export default function ResultsPage() {
             </a>
           </p>
           <ModelTable />
+        </section>
+
+        <section className={styles.section} aria-labelledby="training">
+          <div className={styles.sectionHead}>
+            <h2 id="training">Training</h2>
+          </div>
+          <p className={styles.note}>
+            How often the right region was the first guess, after each pass over the 190,000 training
+            photos. The first two passes only trained the new last layer. Letting the rest of the
+            network adjust gave the biggest jump, and the two lines stay close, so the model is not
+            just memorizing its training photos.
+          </p>
+          <TrainingCurve />
         </section>
 
         <section className={styles.section} aria-labelledby="limits">

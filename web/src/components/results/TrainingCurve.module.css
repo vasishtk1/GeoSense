@@ -1,0 +1,175 @@
+.figure {
+  margin: 16px 0 0;
+}
+
+.plot {
+  position: relative;
+  width: 100%;
+  outline-offset: 4px;
+}
+
+.plot svg {
+  display: block;
+  overflow: visible;
+}
+
+.grid {
+  stroke: var(--rule);
+  stroke-width: 1;
+  shape-rendering: crispEdges;
+}
+
+.tickY,
+.tickX {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  fill: var(--ink-3);
+}
+
+.tickY {
+  text-anchor: end;
+}
+
+.tickX {
+  text-anchor: middle;
+}
+
+.reference {
+  stroke: var(--ink-2);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+}
+
+.referenceLabel {
+  font-size: 11px;
+  fill: var(--ink-2);
+}
+
+.train,
+.val {
+  fill: none;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.train {
+  stroke: var(--ink-3);
+}
+
+.val {
+  stroke: var(--accent);
+}
+
+.dotTrain,
+.dotVal {
+  stroke: var(--paper);
+  stroke-width: 2;
+}
+
+.dotTrain {
+  fill: var(--ink-3);
+}
+
+.dotVal {
+  fill: var(--accent);
+}
+
+.end,
+.endStrong {
+  font-size: 12px;
+  fill: var(--ink-2);
+}
+
+.endStrong {
+  fill: var(--ink);
+  font-weight: 500;
+}
+
+.crosshair {
+  stroke: var(--rule-strong);
+  stroke-width: 1;
+  shape-rendering: crispEdges;
+}
+
+.tip {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 9px;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-size: 12px;
+  color: var(--ink-2);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.tipHead {
+  color: var(--ink-3);
+  font-size: 11px;
+}
+
+.tip strong {
+  margin-right: 4px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.keyVal,
+.keyTrain {
+  display: inline-block;
+  width: 10px;
+  height: 2px;
+  margin: 0 6px 3px 0;
+  border-radius: 1px;
+  vertical-align: middle;
+}
+
+.keyVal {
+  background: var(--accent);
+}
+
+.keyTrain {
+  background: var(--ink-3);
+}
+
+.axisName {
+  margin-top: 2px;
+  padding-left: 36px;
+  font-size: 11px;
+  color: var(--ink-3);
+}
+
+.table {
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+.table summary {
+  cursor: pointer;
+  width: max-content;
+}
+
+.table table {
+  margin-top: 8px;
+  border-collapse: collapse;
+}
+
+.table th,
+.table td {
+  padding: 4px 24px 4px 0;
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+  font-weight: 400;
+}
+
+.table td {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
