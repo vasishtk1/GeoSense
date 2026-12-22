@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="548" viewBox="0 0 960 548" font-family="IBM Plex Sans, -apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+<defs>
+<marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0.5 L7,4 L0,7.5" fill="none" stroke="#16181a" stroke-width="1.25"/></marker>
+<marker id="aa" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0.5 L7,4 L0,7.5" fill="none" stroke="#d9481f" stroke-width="1.25"/></marker>
+<style>
+.t { font-size: 13px; font-weight: 600; fill: #16181a; }
+.s { font-family: IBM Plex Mono, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; fill: #555b61; }
+.lane { font-size: 12px; font-weight: 500; fill: #555b61; }
+.note { font-family: IBM Plex Mono, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; fill: #8a8f94; }
+</style>
+</defs>
+<rect x="0.5" y="0.5" width="959" height="547" rx="4" fill="#f7f6f2" stroke="#e3e1db"/>
+<text x="32" y="40" class="lane">Training, offline on Google Colab (T4 GPU)</text>
+<rect x="32" y="56" width="156" height="56" rx="3" fill="#fff" stroke="#16181a"/>
+<text x="44" y="81.0" class="t">OpenStreetView-5M</text>
+<text x="44" y="97.0" class="s">200k street photos</text>
+<rect x="217" y="56" width="156" height="56" rx="3" fill="#fff" stroke="#16181a"/>
+<text x="229" y="81.0" class="t">Prepare</text>
+<text x="229" y="97.0" class="s">951 map regions</text>
+<rect x="402" y="56" width="156" height="56" rx="3" fill="#fff" stroke="#16181a"/>
+<text x="414" y="81.0" class="t">Train</text>
+<text x="414" y="97.0" class="s">MobileNetV3, Keras</text>
+<rect x="587" y="56" width="156" height="56" rx="3" fill="#fff" stroke="#16181a"/>
+<text x="599" y="81.0" class="t">Evaluate</text>
+<text x="599" y="97.0" class="s">50k unseen photos</text>
+<rect x="772" y="56" width="156" height="56" rx="3" fill="#fff" stroke="#16181a"/>
+<text x="784" y="81.0" class="t">Export</text>
+<text x="784" y="97.0" class="s">TF.js, float16, 8 MB</text>
+<path d="M192 84.0 H212" fill="none" stroke="#16181a" stroke-width="1.25" marker-end="url(#a)"/>
+<path d="M377 84.0 H397" fill="none" stroke="#16181a" stroke-width="1.25" marker-end="url(#a)"/>
+<path d="M562 84.0 H582" fill="none" stroke="#16181a" stroke-width="1.25" marker-end="url(#a)"/>
+<path d="M747 84.0 H767" fill="none" stroke="#16181a" stroke-width="1.25" marker-end="url(#a)"/>
+<rect x="217" y="140" width="526" height="28" rx="3" fill="none" stroke="#8a8f94" stroke-dasharray="4 3"/>
+<text x="480.0" y="158" text-anchor="middle" class="note">Hugging Face, private: dataset, checkpoints, test results</text>
+<line x1="295.0" y1="112" x2="295.0" y2="140" stroke="#8a8f94"/>
+<line x1="480.0" y1="112" x2="480.0" y2="140" stroke="#8a8f94"/>
+<line x1="665.0" y1="112" x2="665.0" y2="140" stroke="#8a8f94"/>
+<rect x="772" y="210" width="156" height="48" rx="3" fill="#fff" stroke="#16181a"/>
+<text x="784" y="231.0" class="t">Hugging Face</text>
+<text x="784" y="247.0" class="s">public model files</text>
+<path d="M850.0 116 V205" fill="none" stroke="#16181a" stroke-width="1.25" marker-end="url(#a)"/>
+<line x1="32" y1="292" x2="928" y2="292" stroke="#e3e1db"/>
+<text x="32" y="324" class="lane">In the browser</text>
+<rect x="32" y="344" width="156" height="56" rx="3" fill="#fff" stroke="#16181a"/>
+<text x="44" y="369.0" class="t">Vercel</text>
+<text x="44" y="385.0" class="s">static Next.js page</text>
+<text x="196" y="364" class="note">page</text>
+<path d="M192 372 H228" fill="none" stroke="#16181a" stroke-width="1.25" marker-end="url(#a)"/>
+<rect x="228" y="320" width="700" height="196" rx="4" fill="none" stroke="#d9481f" stroke-dasharray="5 4"/>
+<circle cx="246" cy="342" r="3.5" fill="#d9481f"/>
+<text x="256" y="346" class="lane" style="fill:#16181a">Your device. The photo never leaves it.</text>
+<rect x="244" y="398" width="124" height="56" rx="3" fill="#fff" stroke="#16181a"/>
+<text x="256" y="423.0" class="t">Your photo</text>
+<text x="256" y="439.0" class="s">drop or paste</text>
+<rect x="392" y="398" width="150" height="56" rx="3" fill="#fff" stroke="#16181a"/>
+<text x="404" y="423.0" class="t">Center crop</text>
+<text x="404" y="439.0" class="s">224 x 224 RGB</text>
+<rect x="566" y="398" width="156" height="56" rx="3" fill="#fff" stroke="#16181a"/>
+<text x="578" y="423.0" class="t">TensorFlow.js</text>
+<text x="578" y="439.0" class="s">WebGL, CPU fallback</text>
+<path d="M372 426.0 H387" fill="none" stroke="#d9481f" stroke-width="1.25" marker-end="url(#aa)"/>
+<path d="M546 426.0 H561" fill="none" stroke="#d9481f" stroke-width="1.25" marker-end="url(#aa)"/>
+<rect x="750" y="360" width="162" height="40" rx="3" fill="#fff" stroke="#16181a"/>
+<text x="762" y="384.0" class="t">Top 5 on the map</text>
+<path d="M726 426.0 H736 V380.0 H745" fill="none" stroke="#d9481f" stroke-width="1.25" marker-end="url(#aa)"/>
+<rect x="750" y="410" width="162" height="40" rx="3" fill="#fff" stroke="#16181a"/>
+<text x="762" y="434.0" class="t">Grad-CAM overlay</text>
+<path d="M726 426.0 H736 V430.0 H745" fill="none" stroke="#d9481f" stroke-width="1.25" marker-end="url(#aa)"/>
+<rect x="750" y="460" width="162" height="40" rx="3" fill="#fff" stroke="#16181a"/>
+<text x="762" y="484.0" class="t">Not confident check</text>
+<path d="M726 426.0 H736 V480.0 H745" fill="none" stroke="#d9481f" stroke-width="1.25" marker-end="url(#aa)"/>
+<path d="M850.0 262 V300 H644 V393" fill="none" stroke="#16181a" stroke-width="1.25" marker-end="url(#a)"/>
+<text x="656" y="316" class="note">downloaded once, cached</text>
+</svg>
